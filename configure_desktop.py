@@ -17,7 +17,7 @@ def _set_section_keys(section: str, updates: dict[str, str]) -> str:
     return section
 
 
-def configure_panel(path: Path, icon: str) -> None:
+def configure_panel(path: Path, icon: str) -> bool:
     text = path.read_text()
     sections = re.split(r'(?=^\[[^\]]+\]\s*$)', text, flags=re.MULTILINE)
     found = False
@@ -42,10 +42,11 @@ def configure_panel(path: Path, icon: str) -> None:
             },
         )
     if not found:
-        raise ValueError("No LXQt mainmenu or fancymenu plugin found in panel.conf")
+        return False
     updated = ''.join(sections)
     if updated != text:
         path.write_text(updated)
+    return True
 
 
 def configure_wallpaper(path: Path, wallpaper: str, mode: str = "stretch") -> None:
@@ -112,7 +113,8 @@ def main() -> int:
     )
 
     try:
-        configure_panel(panel, str(home / '.local/share/icons/autodarts-favicon.png'))
+        if not configure_panel(panel, str(home / '.local/share/icons/autodarts-favicon.png')):
+            print('No LXQt mainmenu or fancymenu plugin found in panel.conf; skipping menu branding')
         configure_wallpaper(
             pcmanfm,
             str(home / 'Pictures/winmau-autodarts-wallpaper-04-navy-spotlight-landscape.png'),
